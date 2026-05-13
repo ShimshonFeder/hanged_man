@@ -1,4 +1,4 @@
-from random import randint
+from random import choice
 
 # Default words (subject programming)
 WORDS = ["Algorithm", "Variable", "Function", "Loop", "Array",
@@ -8,7 +8,7 @@ WORDS = ["Algorithm", "Variable", "Function", "Loop", "Array",
 
 # Default attempts for user
 attempts = 10
-GUESSED = []
+guessed = []
 
 def show_menu():
     print("1. New Game\n"
@@ -16,33 +16,31 @@ def show_menu():
     
 def reset_random_word():
     global WORDS
-    random_num = randint(0, 19)
-    return WORDS[random_num].lower()
+    return choice(WORDS).lower()
 
 def word_status(show_word: str, hidden: str, guess :str) ->str:
-    char_list = list(show_word)
     for i, l in enumerate(hidden):
         if l == guess:
-            char_list[i] = l
+            show_word[i] = l
             
-    return "".join(char_list)
+    return show_word
 
 def get_user_choice(msg):
-    choice = None
-    while choice not in ["1", "2"]:
-        choice = input(msg)
+    user_choice = None
+    while user_choice not in ["1", "2"]:
+        user_choice = input(msg)
     
-        if choice == "1":
+        if user_choice == "1":
             return True
-        elif choice == "2":
+        elif user_choice == "2":
             return False
         else:
             print("Not valid choice, try again.")
             continue
 
 def letter_already_guess(letter: str) ->bool:
-    global GUESSED
-    if letter in GUESSED:
+    global guessed
+    if letter in guessed:
         return True
     
     return False
@@ -73,27 +71,42 @@ def get_user_guess(msg):
         else:
             break
         
-    GUESSED.append(guess)
+    guessed.append(guess)
     return guess
 
+def status_game(fronted_word, attempts, guesses):
+    print(f"\n| Status Word: {" ".join(fronted_word).capitalize()}\n"
+          f"| Attempts left: {attempts}\n"
+          f"| Letter already guessed: {"-".join(guesses)}\n")
+    
+
 print("Welcome to Hanged Man Game 🤩")
-
 show_menu()
-choice = get_user_choice("Please enter your choice: \n")
 
-if choice:
+user_choice = get_user_choice("Please enter your choice: \n")
+if user_choice:
+    print(f"lat's play")
+    hidden_word = reset_random_word()
+    fronted_word = ["_"] * len(hidden_word)
+
     while attempts > 0:
-        print(f"lat's play, you have {attempts} attempts")
-        hidden_word = reset_random_word()
-        fronted_word = "*" * len(hidden_word)
-
+        status_game(fronted_word, attempts, guessed)
         user_guess = get_user_guess("Enter your guess:\n")
 
         if user_guess in hidden_word:
             fronted_word = word_status(fronted_word, hidden_word, user_guess)
-  
+
+            if "_" not in fronted_word:
+                print("🎉 YOU WIN 🎉")
+                break
         else:
             print("Unsuccessful guess 😣")
+            attempts -= 1
     
+    if attempts == 0:
+        print("YOU LOSE 😥") 
+        
+    print(f"The word is {hidden_word.capitalize()}")
+
 else:
     print("Goodbye")
